@@ -6,13 +6,13 @@ type Player interface {
 
 type State struct {
 	// ID of the current track.
-	ID string
+	ID string `json:"id"`
 	// Artist is the name of the artist(s).
-	Artist string
+	Artist string `json:"artist"`
 	// Track is the name of the track.
-	Track string
+	Track string `json:"track"`
 	// Position of the current track in ms.
-	Position int
+	Position int `json:"position"`
 	// Playing means whether the track is playing at the moment.
-	Playing bool
+	Playing bool `json:"playing"`
 }
