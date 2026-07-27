@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/raitonoberu/sptlrx/lyrics"
@@ -119,7 +120,11 @@ func parseLrcFile(reader io.Reader) []lyrics.Line {
 		if !lyrics.IsTimestampLine(line) {
 			continue
 		}
-		result = append(result, lyrics.ParseLrcLine(line))
+		result = append(result, lyrics.ParseLrcLine(line)...)
 	}
+	// repeated timestamps can land out of order
+	sort.SliceStable(result, func(i, j int) bool {
+		return result[i].Time < result[j].Time
+	})
 	return result
 }

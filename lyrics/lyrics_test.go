@@ -48,37 +48,53 @@ func TestParseLrcLine(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    string
-		expected Line
+		expected []Line
 	}{
 		{
 			name:     "1-digit precision",
 			input:    "[00:01.5] lyrics",
-			expected: Line{Time: 1500, Words: "lyrics"},
+			expected: []Line{{Time: 1500, Words: "lyrics"}},
 		},
 		{
 			name:     "2-digit precision",
 			input:    "[01:02.34] lyrics",
-			expected: Line{Time: 62340, Words: "lyrics"},
+			expected: []Line{{Time: 62340, Words: "lyrics"}},
 		},
 		{
 			name:     "3-digit precision",
 			input:    "[00:10.500] lyrics",
-			expected: Line{Time: 10500, Words: "lyrics"},
+			expected: []Line{{Time: 10500, Words: "lyrics"}},
 		},
 		{
 			name:     "empty",
 			input:    "[00:05.00]",
-			expected: Line{Time: 5000, Words: ""},
+			expected: []Line{{Time: 5000, Words: ""}},
 		},
 		{
 			name:     "with spaces",
 			input:    "[00:02.00]   lyrics   ",
-			expected: Line{Time: 2000, Words: "lyrics"},
+			expected: []Line{{Time: 2000, Words: "lyrics"}},
 		},
 		{
 			name:     "large",
 			input:    "[99:00.00] lyrics",
-			expected: Line{Time: 5940000, Words: "lyrics"},
+			expected: []Line{{Time: 5940000, Words: "lyrics"}},
+		},
+		{
+			name:  "repeated timestamps",
+			input: "[00:57.32][01:51.00][02:44.20]Oh deserts down below us",
+			expected: []Line{
+				{Time: 57320, Words: "Oh deserts down below us"},
+				{Time: 111000, Words: "Oh deserts down below us"},
+				{Time: 164200, Words: "Oh deserts down below us"},
+			},
+		},
+		{
+			name:  "repeated with space",
+			input: "[00:01.00] [00:02.00] lyrics",
+			expected: []Line{
+				{Time: 1000, Words: "[00:02.00] lyrics"},
+			},
 		},
 	}
 
