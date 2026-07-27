@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"sort"
 	"strings"
 	"time"
 
@@ -116,8 +117,12 @@ func parseSynced(r lrclibTrack) []lyrics.Line {
 		if !lyrics.IsTimestampLine(line) {
 			continue
 		}
-		result = append(result, lyrics.ParseLrcLine(line))
+		result = append(result, lyrics.ParseLrcLine(line)...)
 	}
+	// repeated timestamps can land out of order
+	sort.SliceStable(result, func(i, j int) bool {
+		return result[i].Time < result[j].Time
+	})
 	return result
 }
 
