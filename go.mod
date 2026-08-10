@@ -9,7 +9,7 @@ require (
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/coder/websocket v1.8.14
 	github.com/creasty/defaults v1.8.0
-	github.com/fhs/gompd v1.0.1
+	github.com/fhs/gompd/v2 v2.3.0
 	github.com/godbus/dbus/v5 v5.2.2
 	github.com/muesli/reflow v0.3.0
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
