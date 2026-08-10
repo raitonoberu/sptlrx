@@ -5,7 +5,7 @@ import (
 
 	"github.com/raitonoberu/sptlrx/player"
 
-	"github.com/fhs/gompd/mpd"
+	"github.com/fhs/gompd/v2/mpd"
 )
 
 func New(address, password string) *Client {
