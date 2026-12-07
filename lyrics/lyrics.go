@@ -9,6 +9,11 @@ type Provider interface {
 	Lyrics(artist, track string) ([]Line, error)
 }
 
+// DurationProvider can pick the version matching a track's duration (ms).
+type DurationProvider interface {
+	LyricsWithDuration(artist, track string, duration int) ([]Line, error)
+}
+
 type Line struct {
 	Time  int    `json:"time"`
 	Words string `json:"words"`

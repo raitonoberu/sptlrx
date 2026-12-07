@@ -47,7 +47,13 @@ func Listen(
 			if newState.ID != state.ID {
 				changed = true
 				if newState.ID != "" {
-					newLines, err := provider.Lyrics(newState.Artist, newState.Track)
+					var newLines []lyrics.Line
+					var err error
+					if dp, ok := provider.(lyrics.DurationProvider); ok && newState.Duration > 0 {
+						newLines, err = dp.LyricsWithDuration(newState.Artist, newState.Track, newState.Duration)
+					} else {
+						newLines, err = provider.Lyrics(newState.Artist, newState.Track)
+					}
 					if err != nil {
 						state.Err = err
 					}
@@ -71,7 +77,10 @@ func Listen(
 			lastUpdate = now
 		}
 
-		newIndex := getIndex(state.Position, index, lines)
+		newIndex := 0
+		if lyrics.Timesynced(lines) {
+			newIndex = getIndex(state.Position, index, lines)
+		}
 		if newIndex != index {
 			changed = true
 			index = newIndex
