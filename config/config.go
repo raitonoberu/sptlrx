@@ -43,10 +43,28 @@ type Config struct {
 
 	Style struct {
 		HAlignment string `default:"center" yaml:"hAlignment"`
+		// MaxWidth caps the lyrics column width (0 = full terminal width).
+		MaxWidth int `default:"80" yaml:"maxWidth"`
+		// Spacing is the number of blank rows between lyric lines.
+		Spacing int `default:"1" yaml:"spacing"`
+		// ShowOriginal shows the original script under a romanized current line.
+		ShowOriginal bool `default:"true" yaml:"showOriginal"`
+		// StatusBar shows artist, track and time at the bottom (toggle with "s").
+		StatusBar bool `default:"true" yaml:"statusBar"`
+		// WordByWord reveals the current line word by word as it is sung.
+		WordByWord bool `default:"true" yaml:"wordByWord"`
+		// Context is how many lines to show above and below the current one
+		// (0 = fill the screen).
+		Context int `default:"2" yaml:"context"`
 
-		Before  Style `default:"{\"bold\": true}" yaml:"before"`
-		Current Style `default:"{\"bold\": true}" yaml:"current"`
-		After   Style `default:"{\"faint\": true}" yaml:"after"`
+		// Defaults are deliberately muted: no colors, no bold.
+		Before  Style `default:"{\"faint\": true}" yaml:"before"`
+		Current Style `default:"{}" yaml:"current"`
+		// Pending styles the not-yet-sung words of the current line.
+		Pending  Style `default:"{\"faint\": true}" yaml:"pending"`
+		After    Style `default:"{\"faint\": true}" yaml:"after"`
+		Original Style `default:"{\"faint\": true}" yaml:"original"`
+		Status   Style `default:"{\"faint\": true}" yaml:"status"`
 	} `yaml:"style"`
 
 	Pipe struct {

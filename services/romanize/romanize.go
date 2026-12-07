@@ -76,6 +76,7 @@ func (p *Provider) apply(lines []lyrics.Line) []lyrics.Line {
 		if out[k] != "" {
 			lines[i].Original = lines[i].Words
 			lines[i].Words = out[k]
+			lines[i].WordTimes = nil // word count changed; UI estimates instead
 		}
 	}
 	return lines

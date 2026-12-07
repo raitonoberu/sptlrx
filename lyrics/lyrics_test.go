@@ -91,3 +91,18 @@ func TestParseLrcLine(t *testing.T) {
 		})
 	}
 }
+
+func TestParseWordTags(t *testing.T) {
+	line := ParseLrcLine("[00:12.00]<00:12.00>Tum <00:12.50>hi <00:13.0>ho")
+	if line.Words != "Tum hi ho" {
+		t.Errorf("words = %q", line.Words)
+	}
+	if !reflect.DeepEqual(line.WordTimes, []int{12000, 12500, 13000}) {
+		t.Errorf("times = %v", line.WordTimes)
+	}
+
+	plain := ParseLrcLine("[00:12.00] a <b> c")
+	if plain.Words != "a <b> c" || plain.WordTimes != nil {
+		t.Errorf("non-tag text changed: %+v", plain)
+	}
+}

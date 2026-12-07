@@ -169,8 +169,8 @@ func init() {
 	rootCmd.PersistentFlags().StringVarP(&FlagPlayer, "player", "p", "spotify", "what player to use")
 	rootCmd.PersistentFlags().StringVar(&FlagConfig, "config", config.Path, "path to config file")
 
-	rootCmd.Flags().StringVar(&FlagStyleBefore, "before", "bold", "style of the lines before the current one")
-	rootCmd.Flags().StringVar(&FlagStyleCurrent, "current", "bold", "style of the current line")
+	rootCmd.Flags().StringVar(&FlagStyleBefore, "before", "faint", "style of the lines before the current one")
+	rootCmd.Flags().StringVar(&FlagStyleCurrent, "current", "", "style of the current line")
 	rootCmd.Flags().StringVar(&FlagStyleAfter, "after", "faint", "style of the lines after the current one")
 	rootCmd.Flags().StringVar(&FlagHAlignment, "halign", "center", "initial horizontal alignment (left/center/right)")
 
