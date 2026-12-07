@@ -62,43 +62,46 @@ ignoreErrors: true
 timerInterval: 200
 # Interval for checking the position. Doesn't really affect the precision.
 updateInterval: 2000
+# Write non-Latin lyrics (Hindi, Japanese, Korean...) in Latin letters.
+# Sends the lyrics to Google Translate. Can also be set with --romanize=false.
+romanize: true
 
 ### Style settings ###
 style:
   # Horizontal alignment of lines. Possible values: left, center, right.
   hAlignment: center
-  # Style of the lines before the current one.
+  # Max width of the lyrics column (0 = full terminal width).
+  maxWidth: 80
+  # Blank rows between lyric lines.
+  spacing: 1
+  # Show the original script under the current line when it was romanized.
+  showOriginal: true
+  # Show "♫ Artist — Track · 1:23 / 3:45" at the bottom. Toggle with "s".
+  statusBar: true
+  # Reveal the current line word by word. Uses enhanced LRC word timestamps
+  # (<mm:ss.xx>) when present, otherwise estimates from the line timing.
+  wordByWord: true
+  # Lines shown above and below the current one (0 = fill the screen).
+  context: 2
+  # Each style below accepts: background, foreground (HEX or ANSI 0-255),
+  # bold, italic, underline, strikethrough, blink, faint.
+  # Defaults are muted on purpose: no colors, no bold.
+  # Lines already sung.
   before:
-    # The colors can be either in HEX format, or ANSI 0-255.
-    background: ""
-    foreground: ""
-    bold: true
-    italic: false
-    underline: false
-    strikethrough: false
-    blink: false
-    faint: false
-  # Style of the current line.
-  current:
-    # The colors can be either in HEX format, or ANSI 0-255.
-    background: ""
-    foreground: ""
-    bold: true
-    italic: false
-    underline: false
-    strikethrough: false
-    blink: false
-    faint: false
-  # Style of the lines after the current one.
+    faint: true
+  # The current line (its sung words, in word-by-word mode).
+  current: {}
+  # Words of the current line not sung yet.
+  pending:
+    faint: true
+  # Upcoming lines.
   after:
-    # The colors can be either in HEX format, or ANSI 0-255.
-    background: ""
-    foreground: ""
-    bold: false
-    italic: false
-    underline: false
-    strikethrough: false
-    blink: false
+    faint: true
+  # Original script shown under a romanized current line.
+  original:
+    faint: true
+  # Status bar.
+  status:
     faint: true
 
 ### Pipe settings ###

@@ -13,8 +13,20 @@ type Update struct {
 	Index   int
 	Playing bool
 
+	// Track info, for the status bar.
+	Artist   string
+	Track    string
+	Duration int // ms, 0 if unknown
+	// Position (ms) of the track at time At; extrapolate while Playing.
+	Position int
+	At       time.Time
+
 	Err error
 }
+
+// seekThreshold is how far (ms) the reported position may drift from the
+// expected one before it is treated as a seek and pushed to the UI.
+const seekThreshold = 1500
 
 // Listen polls for lyrics updates and writes them to the channel.
 func Listen(
@@ -42,12 +54,25 @@ func Listen(
 
 		select {
 		case newState := <-stateCh:
-			lastUpdate = time.Now()
+			now := time.Now()
+			if newState.ID == state.ID && state.Playing {
+				expected := state.Position + int(now.Sub(lastUpdate).Milliseconds())
+				if abs(newState.Position-expected) > seekThreshold {
+					changed = true
+				}
+			}
+			lastUpdate = now
 
 			if newState.ID != state.ID {
 				changed = true
 				if newState.ID != "" {
-					newLines, err := provider.Lyrics(newState.Artist, newState.Track)
+					var newLines []lyrics.Line
+					var err error
+					if dp, ok := provider.(lyrics.DurationProvider); ok && newState.Duration > 0 {
+						newLines, err = dp.LyricsWithDuration(newState.Artist, newState.Track, newState.Duration)
+					} else {
+						newLines, err = provider.Lyrics(newState.Artist, newState.Track)
+					}
 					if err != nil {
 						state.Err = err
 					}
@@ -71,7 +96,10 @@ func Listen(
 			lastUpdate = now
 		}
 
-		newIndex := getIndex(state.Position, index, lines)
+		newIndex := 0
+		if lyrics.Timesynced(lines) {
+			newIndex = getIndex(state.Position, index, lines)
+		}
 		if newIndex != index {
 			changed = true
 			index = newIndex
@@ -82,7 +110,14 @@ func Listen(
 				Lines:   lines,
 				Index:   index,
 				Playing: state.Playing,
-				Err:     state.Err,
+
+				Artist:   state.Artist,
+				Track:    state.Track,
+				Duration: state.Duration,
+				Position: state.Position,
+				At:       lastUpdate,
+
+				Err: state.Err,
 			}
 		}
 	}
@@ -105,6 +140,13 @@ func listenPlayer(player player.Player, ch chan playerState, interval int) {
 
 		time.Sleep(time.Millisecond * time.Duration(interval))
 	}
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
 }
 
 // getIndex is an effective algorithm to get current line's index
