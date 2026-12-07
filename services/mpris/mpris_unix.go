@@ -6,6 +6,7 @@ import (
 	"github.com/raitonoberu/sptlrx/player"
 	"net/url"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/Pauloo27/go-mpris"
@@ -98,13 +99,23 @@ func (c *Client) State() (*player.State, error) {
 		artist = strings.Join(a.([]string), " ")
 	}
 
-	id := artist + " " + title
+	var duration int
+	switch l := meta["mpris:length"].Value().(type) {
+	case uint64:
+		duration = int(l / 1000)
+	case int64:
+		duration = int(l / 1000)
+	}
+
+	// include duration: the length may arrive after the title
+	id := artist + " " + title + " " + strconv.Itoa(duration)
 
 	return &player.State{
 		ID:       id, // use artist+title as id since mpris:trackid is broken
 		Artist:   artist,
 		Track:    title,
 		Position: int(position * 1000), // secs to ms
+		Duration: duration,
 		Playing:  status == mpris.PlaybackPlaying,
 	}, err
 }

@@ -13,6 +13,8 @@ type State struct {
 	Track string
 	// Position of the current track in ms.
 	Position int
+	// Duration of the current track in ms, 0 if unknown.
+	Duration int
 	// Playing means whether the track is playing at the moment.
 	Playing bool
 }
