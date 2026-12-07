@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -30,14 +31,36 @@ func (c *Client) Lyrics(artist, track string) ([]lyrics.Line, error) {
 	return c.search(artist + track)
 }
 
-func (c *Client) get(artist, track string) ([]lyrics.Line, error) {
+// LyricsWithDuration implements lyrics.DurationProvider. If only other
+// versions of the track exist, their lyrics are returned without timing.
+func (c *Client) LyricsWithDuration(artist, track string, duration int) ([]lyrics.Line, error) {
+	if artist == "" || track == "" {
+		return c.Lyrics(artist, track)
+	}
+	// server-side tolerance is about 2 seconds
+	lines, err := c.get(artist, track, "duration", strconv.Itoa((duration+500)/1000))
+	if err != nil || len(lines) > 0 {
+		return lines, err
+	}
+	lines, err = c.get(artist, track)
+	for i := range lines {
+		lines[i].Time = 0
+	}
+	return lines, err
+}
+
+func (c *Client) get(artist, track string, extra ...string) ([]lyrics.Line, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	u := "https://lrclib.net/api/get?" + url.Values{
+	values := url.Values{
 		"artist_name": {artist},
 		"track_name":  {track},
-	}.Encode()
+	}
+	for i := 0; i+1 < len(extra); i += 2 {
+		values.Set(extra[i], extra[i+1])
+	}
+	u := "https://lrclib.net/api/get?" + values.Encode()
 	req, err := http.NewRequestWithContext(ctx, "GET", u, nil)
 	if err != nil {
 		return nil, err
