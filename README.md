@@ -62,6 +62,9 @@ ignoreErrors: true
 timerInterval: 200
 # Interval for checking the position. Doesn't really affect the precision.
 updateInterval: 2000
+# Write non-Latin lyrics (Hindi, Japanese, Korean...) in Latin letters.
+# Sends the lyrics to Google Translate. Can also be set with --romanize=false.
+romanize: true
 
 ### Style settings ###
 style:

@@ -12,6 +12,7 @@ import (
 	"github.com/raitonoberu/sptlrx/pool"
 	"github.com/raitonoberu/sptlrx/services/local"
 	"github.com/raitonoberu/sptlrx/services/lrclib"
+	"github.com/raitonoberu/sptlrx/services/romanize"
 	"github.com/raitonoberu/sptlrx/ui"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -36,7 +37,8 @@ var (
 	FlagStyleAfter   string
 	FlagHAlignment   string
 
-	FlagVerbose bool
+	FlagVerbose  bool
+	FlagRomanize bool
 )
 
 var rootCmd = &cobra.Command{
@@ -108,6 +110,9 @@ func loadConfig(cmd *cobra.Command) (*config.Config, error) {
 	if cmd.Flags().Changed("after") {
 		conf.Style.After = parseStyleFlag(FlagStyleAfter)
 	}
+	if cmd.Flags().Changed("romanize") {
+		conf.Romanize = FlagRomanize
+	}
 	if cmd.Flags().Changed("halign") {
 		conf.Style.HAlignment = FlagHAlignment
 	}
@@ -126,7 +131,11 @@ func loadProvider(conf *config.Config) (lyrics.Provider, error) {
 	if conf.Local.Folder != "" {
 		return local.New(conf.Local.Folder)
 	}
-	return lrclib.New(), nil
+	var provider lyrics.Provider = lrclib.New()
+	if conf.Romanize {
+		provider = romanize.New(provider)
+	}
+	return provider, nil
 }
 
 func parseStyleFlag(value string) config.Style {
@@ -165,6 +174,7 @@ func init() {
 	rootCmd.Flags().StringVar(&FlagStyleAfter, "after", "faint", "style of the lines after the current one")
 	rootCmd.Flags().StringVar(&FlagHAlignment, "halign", "center", "initial horizontal alignment (left/center/right)")
 
+	rootCmd.PersistentFlags().BoolVar(&FlagRomanize, "romanize", true, "write non-Latin lyrics in Latin letters (uses Google Translate)")
 	rootCmd.PersistentFlags().BoolVarP(&FlagVerbose, "verbose", "v", false, "force print errors")
 
 	rootCmd.AddCommand(pipeCmd)

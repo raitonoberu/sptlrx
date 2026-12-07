@@ -17,6 +17,8 @@ type DurationProvider interface {
 type Line struct {
 	Time  int    `json:"time"`
 	Words string `json:"words"`
+	// Original holds the line as written before romanization, if it was changed.
+	Original string `json:"original,omitempty"`
 }
 
 func Timesynced(lines []Line) bool {
